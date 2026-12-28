@@ -1,0 +1,5 @@
+<!-- À ajouter dans /var/ossec/etc/ossec.conf de l'agent qui exécute replay.py -->
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/ids-demo/alerts.json</location>
+</localfile>

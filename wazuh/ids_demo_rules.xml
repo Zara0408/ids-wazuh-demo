@@ -1,0 +1,27 @@
+<!-- À copier dans /var/ossec/etc/rules/ids_demo_rules.xml sur le manager Wazuh.
+     Les alertes sont des lignes JSON : le décodeur json natif de Wazuh suffit. -->
+<group name="ids_demo,">
+  <rule id="100100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="ids.model">xgboost-iot23</field>
+    <description>IDS demo: flux IoT classé malveillant par le modèle ML</description>
+  </rule>
+
+  <rule id="100101" level="6">
+    <if_sid>100100</if_sid>
+    <field name="ids.severity">MEDIUM</field>
+    <description>IDS demo: flux suspect (score 0.7-0.9) $(ids.src_ip) -> $(ids.dst_ip):$(ids.dst_port)</description>
+  </rule>
+
+  <rule id="100102" level="10">
+    <if_sid>100100</if_sid>
+    <field name="ids.severity">HIGH</field>
+    <description>IDS demo: flux malveillant probable (score >= 0.9) $(ids.src_ip) -> $(ids.dst_ip):$(ids.dst_port)</description>
+  </rule>
+
+  <rule id="100103" level="12" frequency="20" timeframe="60">
+    <if_matched_sid>100102</if_matched_sid>
+    <same_field>ids.src_ip</same_field>
+    <description>IDS demo: plus de 20 flux HIGH en 60 s depuis $(ids.src_ip)</description>
+  </rule>
+</group>

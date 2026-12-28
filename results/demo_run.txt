@@ -1,0 +1,17 @@
+49943 flux scorés -> 15590 alertes écrites dans /home/claude/ids-wazuh-demo/results/demo_alerts.json
+
+capture  flux  malveillants  détectés  rappel  bénins  fausses alertes   FPR
+   35-1 10096          5096       591   0.116    5000             4997 0.999
+   36-1 12666         10003      5000   0.500    2663                1 0.000
+    7-1 20000         15000      5001   0.333    5000                0 0.000
+    8-1  7181          5000         0   0.000    2181                0 0.000
+
+Alertes par sévérité : {'HIGH': 15055, 'MEDIUM': 367, 'LOW': 168}
+
+Top 5 destinations HIGH :
+id.resp_h        id.resp_p
+104.248.160.24   80           37
+                 23           13
+209.97.190.136   80            6
+112.27.30.87     23            2
+213.250.129.115  23            2
