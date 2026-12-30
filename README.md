@@ -54,16 +54,28 @@ Sévérité : LOW (score < 0,7), MEDIUM (0,7 à 0,9), HIGH (≥ 0,9). Seuil d'al
 
 ## Brancher sur Wazuh
 
-1. Sur la machine qui exécute `replay.py`, installer un agent Wazuh (ou utiliser le manager).
-2. Ajouter `wazuh/ossec_localfile.xml` dans `ossec.conf`, puis lancer
-   `replay.py` avec `--output /var/log/ids-demo/alerts.json`.
-3. Sur le manager, copier `wazuh/ids_demo_rules.xml` dans `/var/ossec/etc/rules/`
-   et redémarrer : `systemctl restart wazuh-manager`.
-4. Vérifier une ligne avec `/var/ossec/bin/wazuh-logtest` : les règles 100100 à 100103
-   doivent se déclencher. Les alertes apparaissent ensuite dans Kibana / Wazuh Dashboard.
+Testé de bout en bout sur **Wazuh 4.14 en Docker** (Kali Linux). Procédure complète :
+[docs/GUIDE_WAZUH_DOCKER.md](docs/GUIDE_WAZUH_DOCKER.md).
 
-Les règles n'ont pas été testées contre un manager Wazuh réel dans cet environnement ;
-le décodage JSON et les tests de règles sont à valider avec `wazuh-logtest` (étape 4).
+En résumé : copier `wazuh/ids_demo_rules.xml` dans `/var/ossec/etc/rules/` du manager, y
+ajouter le bloc de `wazuh/ossec_localfile.xml` dans `ossec.conf`, redémarrer, puis rejouer
+des flux avec `scripts/replay.py`. Les règles 100100 à 100103 doivent se déclencher.
+
+**Résultat vérifié** : après le rejeu de flux IoT-23, le tableau de bord (Threat Hunting,
+recherche `rule.groups: ids_demo`) affiche 162 alertes IDS. Les règles 100102 (flux
+probablement malveillant, niveau 10) et 100103 (plus de 20 flux HIGH en 60 s depuis la même
+IP source, niveau 12) se déclenchent sur un vrai manager.
+
+![Alertes ids_demo dans le tableau de bord Wazuh](docs/img/wazuh-alertes-ids-demo.png)
+
+Ce test rejoue des captures enregistrées : ce n'est pas du trafic en direct.
+
+## Trafic réel avec Zeek
+
+`scripts/live_zeek.py` lit le `conn.log` JSON de Zeek (capture en direct ou fichier pcap),
+score chaque connexion et écrit les mêmes alertes pour Wazuh. Il est testé sur un `conn.log`
+simulé ; le test sur la vraie sortie de Zeek est décrit dans
+[docs/GUIDE_ZEEK_LIVE.md](docs/GUIDE_ZEEK_LIVE.md).
 
 ## Contenu
 
@@ -71,6 +83,7 @@ le décodage JSON et les tests de règles sont à valider avec `wazuh-logtest` (
 |---|---|
 | `src/idsdemo/` | chargement des flux, scoring, sévérité |
 | `scripts/replay.py` | rejoue des flux et écrit les alertes JSON |
+| `scripts/live_zeek.py` | score en continu le `conn.log` JSON de Zeek |
 | `scripts/evaluate.py` | recalcule les métriques, dont le test de fuite |
 | `wazuh/` | règles personnalisées et bloc `localfile` |
 | `models/` | XGBoost et préprocesseur entraînés (scikit-learn 1.6.1, xgboost 3.4.1) |
@@ -82,11 +95,11 @@ le décodage JSON et les tests de règles sont à valider avec `wazuh-logtest` (
 
 - Généralisation faible entre captures IoT-23 (voir résultats).
 - Détection de familles inconnues (Isolation Forest) quasi nulle.
-- Rejeu de flux, pas de capture en direct : aucun test sur réseau réel à ce stade.
+- Démo par rejeu de flux ; le scoring de la sortie réelle de Zeek n'est pas encore validé. Aucun test sur réseau réel à ce stade.
   Tout test sur un réseau (école, entreprise) exige une autorisation écrite préalable.
 - Le Random Forest de référence du mémoire n'est pas inclus (11 Mo) ; la démo utilise XGBoost.
 
 ## Données et licence
 
 Échantillon issu d'[IoT-23](https://www.stratosphereips.org/datasets-iot23) (Stratosphere
-Laboratory, CC BY 4.0). Ajouter un fichier `LICENSE` (MIT recommandé) avant publication.
+Laboratory, CC BY 4.0). Code sous licence MIT (voir [LICENSE](LICENSE)).

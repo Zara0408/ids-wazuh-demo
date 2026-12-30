@@ -42,6 +42,24 @@ def read_flows(path: str | Path) -> pd.DataFrame:
     return df
 
 
+def normalize_zeek(df: pd.DataFrame) -> pd.DataFrame:
+    """Aligne un conn.log Zeek (JSON) sur la convention d'entraînement IoT-23.
+
+    Zeek en JSON OMET les champs sans valeur, alors que les données d'entraînement
+    contiennent "-". Sans cette étape, un service absent deviendrait la catégorie
+    inconnue "nan" au lieu de "-" (92 % du jeu d'entraînement) et le score changerait.
+    """
+    out = df.copy()
+    for c in NUM:
+        if c not in out.columns:
+            out[c] = np.nan
+    for c in CAT:
+        if c not in out.columns:
+            out[c] = "-"
+        out[c] = out[c].where(out[c].notna(), "-").astype(str)
+    return out
+
+
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     for c in NUM:

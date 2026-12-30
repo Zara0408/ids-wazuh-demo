@@ -69,7 +69,7 @@ Le fichier `.gitignore` exclut déjà `.venv`.
 ## 5. Installer Wazuh sur le même Kali (si 8 Go de RAM)
 
 ```bash
-curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh
+curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
 sudo bash ./wazuh-install.sh -a
 ```
 

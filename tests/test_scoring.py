@@ -41,3 +41,16 @@ def test_known_limit_on_unseen_captures(flows):
     benign = (te.binary_label == "Benign").values
     fpr = (s[benign] >= 0.5).mean()
     assert 0.30 < fpr < 0.37
+
+
+def test_zeek_json_missing_fields_match_training_convention(flows):
+    """Zeek JSON omet les champs vides ; normalize_zeek doit redonner le même score
+    que la convention d'entraînement ("-")."""
+    from idsdemo import normalize_zeek
+    sub = flows.head(300).copy()
+    ref = FlowScorer().score(sub)
+    zeek_like = sub.copy()
+    for c in ("service", "history", "duration", "orig_bytes", "resp_bytes"):
+        zeek_like[c] = zeek_like[c].where(zeek_like[c] != "-", None)
+    got = FlowScorer().score(normalize_zeek(zeek_like))
+    assert abs(ref - got).max() < 1e-9
