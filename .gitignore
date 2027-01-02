@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 *.log
+models/tls_rf.joblib
+data/lab_tls_flows.parquet

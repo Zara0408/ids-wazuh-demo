@@ -1,0 +1,48 @@
+<!-- À copier dans /var/ossec/etc/rules/ids_demo_tls_rules.xml sur le manager Wazuh (en plus de
+     ids_demo_rules.xml). Mêmes principes que les règles 100100-100103 : alertes en JSON lines,
+     décodeur json natif. Les règles 1001xx ci-dessous ne touchent pas aux anciennes. -->
+<group name="ids_demo,ids_demo_tls,">
+  <!-- Modèle Random Forest sur conn.log + ssl.log -->
+  <rule id="100110" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="ids.model">tls-rf</field>
+    <description>IDS TLS: flux chiffré classé malveillant par le modèle $(ids.src_ip) -> $(ids.dst_ip):$(ids.dst_port)</description>
+  </rule>
+
+  <rule id="100111" level="6">
+    <if_sid>100110</if_sid>
+    <field name="ids.severity">MEDIUM</field>
+    <description>IDS TLS: flux chiffré suspect (score 0.7-0.9) $(ids.src_ip) -> $(ids.dst_ip):$(ids.dst_port)</description>
+  </rule>
+
+  <rule id="100112" level="10">
+    <if_sid>100110</if_sid>
+    <field name="ids.severity">HIGH</field>
+    <description>IDS TLS: flux chiffré malveillant probable (score >= 0.9) $(ids.src_ip) -> $(ids.dst_ip):$(ids.dst_port)</description>
+  </rule>
+
+  <!-- Règles sur les métadonnées : attaques connues -->
+  <rule id="100120" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="ids.reason">tls_beacon</field>
+    <description>IDS TLS: balise C2 probable en HTTPS (intervalles réguliers) $(ids.src_ip) -> $(ids.dst_ip):$(ids.dst_port)</description>
+  </rule>
+
+  <rule id="100121" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="ids.reason">tls_burst</field>
+    <description>IDS TLS: rafale de connexions TLS (déni de service ou force brute) depuis $(ids.src_ip) vers $(ids.dst_ip):$(ids.dst_port)</description>
+  </rule>
+
+  <rule id="100122" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="ids.reason">port_scan</field>
+    <description>IDS TLS: balayage de ports depuis $(ids.src_ip) vers $(ids.dst_ip)</description>
+  </rule>
+
+  <rule id="100123" level="12" frequency="5" timeframe="120">
+    <if_matched_sid>100120</if_matched_sid>
+    <same_field>ids.src_ip</same_field>
+    <description>IDS TLS: balise C2 persistante, plus de 5 détections en 120 s depuis $(ids.src_ip)</description>
+  </rule>
+</group>

@@ -1,0 +1,45 @@
+name: idslab
+
+networks:
+  idslab:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: idslab0
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+x-lab: &lab
+  image: python:3.12-slim
+  volumes:
+    - ./:/lab:ro
+  restart: "no"
+
+services:
+  victim:
+    <<: *lab
+    command: python /lab/servers.py --role victim --cert /lab/certs/victim.crt --key /lab/certs/victim.key
+    networks:
+      idslab:
+        ipv4_address: 172.28.0.10
+
+  c2:
+    <<: *lab
+    command: python /lab/servers.py --role c2 --cert /lab/certs/c2.crt --key /lab/certs/c2.key
+    networks:
+      idslab:
+        ipv4_address: 172.28.0.20
+
+  benign:
+    <<: *lab
+    command: sleep infinity
+    networks:
+      idslab:
+        ipv4_address: 172.28.0.30
+
+  attacker:
+    <<: *lab
+    command: sleep infinity
+    networks:
+      idslab:
+        ipv4_address: 172.28.0.50
